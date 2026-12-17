@@ -71,9 +71,9 @@ Users can add websites or APIs to monitor. The application checks their availabi
 - [x] Database user created
 - [x] IP address added
 - [x] Project folder structure created
-- [ ] Git ignore configured
-- [ ] Initial documentation created
-- [ ] Initial Git commit
+- [x] Git ignore configured
+- [x] Initial documentation created
+- [x] Initial Git commit
 
 ## Development Status
 
