@@ -1,0 +1,46 @@
+
+$kind: http-request
+name: http://localhost:5000/api/auth/login
+description: ""
+url: http://localhost:5000/api/auth/login
+method: POST
+body:
+  type: json
+  content: |
+    {
+      "email": "{{email}}",
+      "password": "{{password}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Response time is less than 1000ms", function () {
+          pm.expect(pm.response.responseTime).to.be.below(1000);
+      });
+
+      pm.test("Response has valid JSON structure", function () {
+          pm.response.to.be.json;
+          const jsonData = pm.response.json();
+
+          pm.expect(jsonData).to.have.property("message", "Login successful");
+          pm.expect(jsonData).to.have.property("token");
+          pm.expect(jsonData).to.have.property("user");
+          pm.expect(jsonData.user).to.have.property("id");
+          pm.expect(jsonData.user.email).to.eql(
+              pm.collectionVariables.get("email")
+          );
+      });
+
+      // Automatically save login token for future requests
+      const response = pm.response.json();
+
+      if (response.token) {
+          pm.collectionVariables.set("token", response.token);
+          console.log("Login token saved successfully");
+      }
+    language: text/javascript
+order: 2000

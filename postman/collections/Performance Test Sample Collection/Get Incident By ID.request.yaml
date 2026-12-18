@@ -1,0 +1,5 @@
+$kind: http-request
+description: ""
+url: http://localhost:5000/api/incidents/6b24be01a2a7baf3ab5221ec
+method: GET
+order: 10000

@@ -1,0 +1,14 @@
+$kind: http-request
+description: ""
+url: http://localhost:5000/api/monitors/6b24bdd0a2a7baf3ab5221eb
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \  \"url\": \"https://example.com\",\r
+
+    \  \"isActive\": true\r
+
+    }"
+order: 3000

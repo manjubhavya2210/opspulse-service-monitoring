@@ -1,0 +1,13 @@
+$kind: collection
+variables:
+  email: ""
+  password: ""
+  token: ""
+auth:
+  - id: abe20a45-00ca-4c87-afac-a8cb928c2293
+    type: bearer
+    name: Bearer Token
+    credentials:
+      token: "{{token}}"
+    rules:
+      url: localhost:5000/*

@@ -1,0 +1,9 @@
+$kind: http-request
+name: ""
+url: http://localhost:5000/api/incidents
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 1000
