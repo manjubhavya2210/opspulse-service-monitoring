@@ -20,21 +20,39 @@ function Dashboard() {
   const [formError, setFormError] = useState('');
   const [success, setSuccess] = useState('');
 
+  // Edit monitor states
+  const [editingMonitorId, setEditingMonitorId] = useState(null);
+  const [editForm, setEditForm] = useState({
+    name: '',
+    url: '',
+    method: 'GET',
+    checkInterval: '5'
+  });
+  const [updating, setUpdating] = useState(false);
+
+  // Monitor action messages
+  const [actionError, setActionError] = useState('');
+  const [actionSuccess, setActionSuccess] = useState('');
+
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
+  // Fetch monitors
   const fetchMonitors = async () => {
     try {
       const response = await api.get('/monitors');
       setMonitors(response.data);
       setError('');
     } catch (err) {
-      setError(err.response?.data?.message || 'Unable to load monitors.');
+      setError(
+        err.response?.data?.message || 'Unable to load monitors.'
+      );
     } finally {
       setLoading(false);
     }
   };
 
+  // Load dashboard data
   useEffect(() => {
     let isMounted = true;
 
@@ -77,6 +95,7 @@ function Dashboard() {
     };
   }, []);
 
+  // Add a new monitor
   const handleAddMonitor = async (e) => {
     e.preventDefault();
     setFormError('');
@@ -87,7 +106,9 @@ function Dashboard() {
     const interval = Number(checkInterval);
 
     if (trimmedName.length < 2 || trimmedName.length > 50) {
-      setFormError('Monitor name must contain between 2 and 50 characters.');
+      setFormError(
+        'Monitor name must contain between 2 and 50 characters.'
+      );
       return;
     }
 
@@ -117,7 +138,9 @@ function Dashboard() {
       interval < 1 ||
       interval > 60
     ) {
-      setFormError('Check interval must be a whole number between 1 and 60.');
+      setFormError(
+        'Check interval must be a whole number between 1 and 60.'
+      );
       return;
     }
 
@@ -148,11 +171,131 @@ function Dashboard() {
     }
   };
 
+  // Open edit form
+  const handleEditClick = (monitor) => {
+    setEditingMonitorId(monitor._id);
+
+    setEditForm({
+      name: monitor.name,
+      url: monitor.url,
+      method: monitor.method,
+      checkInterval: String(monitor.checkInterval)
+    });
+
+    setActionError('');
+    setActionSuccess('');
+  };
+
+  // Update an existing monitor
+  const handleUpdateMonitor = async (e, monitorId) => {
+    e.preventDefault();
+
+    setActionError('');
+    setActionSuccess('');
+
+    const trimmedName = editForm.name.trim();
+    const trimmedUrl = editForm.url.trim();
+    const interval = Number(editForm.checkInterval);
+
+    if (trimmedName.length < 2 || trimmedName.length > 50) {
+      setActionError(
+        'Monitor name must contain between 2 and 50 characters.'
+      );
+      return;
+    }
+
+    let parsedUrl;
+
+    try {
+      parsedUrl = new URL(trimmedUrl);
+
+      if (
+        !['http:', 'https:'].includes(parsedUrl.protocol) ||
+        !parsedUrl.hostname
+      ) {
+        throw new Error('Invalid URL');
+      }
+    } catch {
+      setActionError('Please enter a valid HTTP or HTTPS URL.');
+      return;
+    }
+
+    if (!['GET', 'HEAD'].includes(editForm.method)) {
+      setActionError('HTTP method must be GET or HEAD.');
+      return;
+    }
+
+    if (
+      !Number.isInteger(interval) ||
+      interval < 1 ||
+      interval > 60
+    ) {
+      setActionError(
+        'Check interval must be a whole number between 1 and 60.'
+      );
+      return;
+    }
+
+    setUpdating(true);
+
+    try {
+      await api.put(`/monitors/${monitorId}`, {
+        name: trimmedName,
+        url: parsedUrl.toString(),
+        method: editForm.method,
+        checkInterval: interval
+      });
+
+      setEditingMonitorId(null);
+      setActionSuccess('Monitor updated successfully.');
+
+      await fetchMonitors();
+    } catch (err) {
+      setActionError(
+        err.response?.data?.message ||
+        'Unable to update monitor.'
+      );
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  // Delete a monitor
+  const handleDeleteMonitor = async (monitorId, monitorName) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${monitorName}"?`
+    );
+
+    if (!confirmed) return;
+
+    setActionError('');
+    setActionSuccess('');
+
+    try {
+      await api.delete(`/monitors/${monitorId}`);
+
+      if (editingMonitorId === monitorId) {
+        setEditingMonitorId(null);
+      }
+
+      setActionSuccess('Monitor deleted successfully.');
+
+      await fetchMonitors();
+    } catch (err) {
+      setActionError(
+        err.response?.data?.message ||
+        'Unable to delete monitor.'
+      );
+    }
+  };
+
+  // Logout
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
 
+  // Format incident duration
   const formatDuration = (duration) => {
     if (duration == null) return 'Ongoing';
 
@@ -164,8 +307,13 @@ function Dashboard() {
     return `${hours}h ${minutes}m ${seconds}s`;
   };
 
-  const upCount = monitors.filter((m) => m.status === 'UP').length;
-  const downCount = monitors.filter((m) => m.status === 'DOWN').length;
+  const upCount = monitors.filter(
+    (m) => m.status === 'UP'
+  ).length;
+
+  const downCount = monitors.filter(
+    (m) => m.status === 'DOWN'
+  ).length;
 
   return (
     <div className="dashboard">
@@ -201,11 +349,16 @@ function Dashboard() {
           </div>
         </div>
 
+        {/* Add Monitor */}
         <section className="monitor-section">
           <h2>Add New Monitor</h2>
 
-          <form onSubmit={handleAddMonitor} className="monitor-form">
+          <form
+            onSubmit={handleAddMonitor}
+            className="monitor-form"
+          >
             <label>Monitor Name</label>
+
             <input
               type="text"
               value={name}
@@ -217,6 +370,7 @@ function Dashboard() {
             />
 
             <label>Website / API URL</label>
+
             <input
               type="url"
               value={url}
@@ -226,6 +380,7 @@ function Dashboard() {
             />
 
             <label>HTTP Method</label>
+
             <select
               value={method}
               onChange={(e) => setMethod(e.target.value)}
@@ -235,6 +390,7 @@ function Dashboard() {
             </select>
 
             <label>Check Interval (minutes)</label>
+
             <input
               type="number"
               min="1"
@@ -259,11 +415,23 @@ function Dashboard() {
           </form>
         </section>
 
+        {/* Your Monitors */}
         <section className="monitor-section">
           <h2>Your Monitors</h2>
 
+          {actionError && (
+            <p className="error-message">{actionError}</p>
+          )}
+
+          {actionSuccess && (
+            <p className="success-message">{actionSuccess}</p>
+          )}
+
           {loading && <p>Loading monitors...</p>}
-          {error && <p className="error-message">{error}</p>}
+
+          {error && (
+            <p className="error-message">{error}</p>
+          )}
 
           {!loading && !error && monitors.length === 0 && (
             <p>No monitors added yet.</p>
@@ -273,23 +441,137 @@ function Dashboard() {
             <div className="monitor-list">
               {monitors.map((monitor) => (
                 <div className="monitor-card" key={monitor._id}>
-                  <div>
-                    <h3>{monitor.name}</h3>
-                    <p>{monitor.url}</p>
-                    <p>
-                      {monitor.method} · Every {monitor.checkInterval} minutes
-                    </p>
-                  </div>
+                  {editingMonitorId === monitor._id ? (
+                    <form
+                      className="monitor-form"
+                      onSubmit={(e) =>
+                        handleUpdateMonitor(e, monitor._id)
+                      }
+                    >
+                      <h3>Edit Monitor</h3>
 
-                  <span className={`status ${monitor.status.toLowerCase()}`}>
-                    {monitor.status}
-                  </span>
+                      <label>Monitor Name</label>
+
+                      <input
+                        type="text"
+                        value={editForm.name}
+                        onChange={(e) =>
+                          setEditForm({
+                            ...editForm,
+                            name: e.target.value
+                          })
+                        }
+                        minLength={2}
+                        maxLength={50}
+                        required
+                      />
+
+                      <label>Website / API URL</label>
+
+                      <input
+                        type="url"
+                        value={editForm.url}
+                        onChange={(e) =>
+                          setEditForm({
+                            ...editForm,
+                            url: e.target.value
+                          })
+                        }
+                        required
+                      />
+
+                      <label>HTTP Method</label>
+
+                      <select
+                        value={editForm.method}
+                        onChange={(e) =>
+                          setEditForm({
+                            ...editForm,
+                            method: e.target.value
+                          })
+                        }
+                      >
+                        <option value="GET">GET</option>
+                        <option value="HEAD">HEAD</option>
+                      </select>
+
+                      <label>Check Interval (minutes)</label>
+
+                      <input
+                        type="number"
+                        min="1"
+                        max="60"
+                        step="1"
+                        value={editForm.checkInterval}
+                        onChange={(e) =>
+                          setEditForm({
+                            ...editForm,
+                            checkInterval: e.target.value
+                          })
+                        }
+                        required
+                      />
+
+                      <button type="submit" disabled={updating}>
+                        {updating ? 'Saving...' : 'Save Changes'}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setEditingMonitorId(null)}
+                        disabled={updating}
+                      >
+                        Cancel
+                      </button>
+                    </form>
+                  ) : (
+                    <>
+                      <div>
+                        <h3>{monitor.name}</h3>
+
+                        <p>{monitor.url}</p>
+
+                        <p>
+                          {monitor.method} · Every{' '}
+                          {monitor.checkInterval} minutes
+                        </p>
+                      </div>
+
+                      <span
+                        className={`status ${monitor.status.toLowerCase()}`}
+                      >
+                        {monitor.status}
+                      </span>
+
+                      <div className="monitor-actions">
+                        <button
+                          type="button"
+                          onClick={() => handleEditClick(monitor)}
+                        >
+                          Edit
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleDeleteMonitor(
+                              monitor._id,
+                              monitor.name
+                            )
+                          }
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </div>
               ))}
             </div>
           )}
         </section>
 
+        {/* Incident History */}
         <section className="monitor-section">
           <h2>Incident History</h2>
 
@@ -299,53 +581,62 @@ function Dashboard() {
             <p className="error-message">{incidentError}</p>
           )}
 
-          {!incidentLoading && !incidentError && incidents.length === 0 && (
-            <p>No incidents recorded yet.</p>
-          )}
+          {!incidentLoading &&
+            !incidentError &&
+            incidents.length === 0 && (
+              <p>No incidents recorded yet.</p>
+            )}
 
-          {!incidentLoading && !incidentError && incidents.length > 0 && (
-            <div className="monitor-list">
-              {incidents.map((incident) => (
-                <div className="monitor-card" key={incident._id}>
-                  <div>
-                    <h3>
-                      {incident.monitorName ||
-                        incident.monitor?.name ||
-                        'Deleted monitor'}
-                    </h3>
+          {!incidentLoading &&
+            !incidentError &&
+            incidents.length > 0 && (
+              <div className="monitor-list">
+                {incidents.map((incident) => (
+                  <div className="monitor-card" key={incident._id}>
+                    <div>
+                      <h3>
+                        {incident.monitorName ||
+                          incident.monitor?.name ||
+                          'Deleted monitor'}
+                      </h3>
 
-                    <p>
-                      {incident.monitorUrl ||
-                        incident.monitor?.url ||
-                        'URL unavailable'}
-                    </p>
+                      <p>
+                        {incident.monitorUrl ||
+                          incident.monitor?.url ||
+                          'URL unavailable'}
+                      </p>
 
-                    <p>
-                      Started: {new Date(incident.startedAt).toLocaleString()}
-                    </p>
+                      <p>
+                        Started:{' '}
+                        {new Date(
+                          incident.startedAt
+                        ).toLocaleString()}
+                      </p>
 
-                    <p>
-                      {incident.resolvedAt
-                        ? `Resolved: ${new Date(incident.resolvedAt).toLocaleString()}`
-                        : 'Not yet resolved'}
-                    </p>
+                      <p>
+                        {incident.resolvedAt
+                          ? `Resolved: ${new Date(
+                              incident.resolvedAt
+                            ).toLocaleString()}`
+                          : 'Not yet resolved'}
+                      </p>
 
-                    <p>
-                      Duration: {formatDuration(incident.duration)}
-                    </p>
+                      <p>
+                        Duration: {formatDuration(incident.duration)}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`status ${
+                        incident.status === 'OPEN' ? 'down' : 'up'
+                      }`}
+                    >
+                      {incident.status}
+                    </span>
                   </div>
-
-                  <span
-                    className={`status ${
-                      incident.status === 'OPEN' ? 'down' : 'up'
-                    }`}
-                  >
-                    {incident.status}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
+                ))}
+              </div>
+            )}
         </section>
       </main>
     </div>

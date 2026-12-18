@@ -54,4 +54,15 @@ const incidentSchema = new mongoose.Schema(
   }
 );
 
+// Allow only one OPEN incident per user and monitor.
+// RESOLVED historical incidents are not restricted.
+incidentSchema.index(
+  { user: 1, monitor: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { status: 'OPEN' },
+    name: 'one_open_incident_per_monitor'
+  }
+);
+
 module.exports = mongoose.model('Incident', incidentSchema);

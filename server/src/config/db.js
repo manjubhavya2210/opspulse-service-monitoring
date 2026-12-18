@@ -6,8 +6,9 @@ const connectDB = async () => {
     console.log('Attempting MongoDB connection...');
 
     await mongoose.connect(process.env.MONGO_URI, {
-      serverSelectionTimeoutMS: 15000,
-      connectTimeoutMS: 15000
+      serverSelectionTimeoutMS: 20000,
+      connectTimeoutMS: 20000,
+      family: 4
     });
 
     console.log(`MongoDB connected: ${mongoose.connection.host}`);

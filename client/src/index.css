@@ -474,3 +474,14 @@ a {
   color: var(--primary-dark);
   transform: translateY(-50%);
 }
+
+.monitor-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.monitor-actions button {
+  min-width: 75px;
+}
