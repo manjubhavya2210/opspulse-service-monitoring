@@ -1,46 +1,51 @@
-
 # OpsPulse – Service Monitoring Platform
 
-OpsPulse is a full-stack service monitoring application that allows users to monitor websites and APIs, track their availability, and manage incidents when services become unavailable.
+## About the Project
+
+OpsPulse is a web application developed to monitor websites and APIs. It helps users check whether their services are working properly and keeps track of any downtime.
+
+Users can create monitors for different websites, check their current status, and view incidents whenever a service becomes unavailable. When the service starts working again, the application automatically updates the incident as resolved.
+
+The main idea behind this project is to make website monitoring and incident tracking simple and easy to manage.
 
 ## Features
 
 - User registration and login
-- JWT-based authentication
-- Secure password hashing using bcrypt
-- Create and manage website/API monitors
-- Configure monitoring intervals
-- Automatic health checks
-- Track UP and DOWN service statuses
-- Automatically create incidents when a service goes down
-- Automatically resolve incidents when a service recovers
-- View incident history and outage duration
-- User-specific monitor and incident data
+- Secure login using JWT authentication
+- Password protection using bcrypt hashing
+- Add, edit and delete website or API monitors
+- Set monitoring intervals for websites
+- Automatically check whether a website is available
+- Display UP and DOWN status
+- Create an incident when a monitored service goes down
+- Automatically resolve an incident when the service recovers
+- View previous incidents and outage duration
+- Keep each user's monitors and incident records separate
 
-## Technology Stack
+## Technologies Used
 
 ### Frontend
-- React
-- Vite
-- JavaScript
-- CSS
-- Axios
-- React Router
+- React – To build the user interface
+- Vite – For the frontend development setup
+- JavaScript – For application functionality
+- CSS – For styling and responsive design
+- Axios – To communicate with the backend
+- React Router – To navigate between pages
 
 ### Backend
-- Node.js
-- Express.js
-- MongoDB
-- Mongoose
-- JWT
-- bcrypt
+- Node.js – To run the backend
+- Express.js – To create API routes and handle requests
+- MongoDB – To store application data
+- Mongoose – To work with MongoDB
+- JWT – To manage user authentication
+- bcrypt – To hash user passwords
 
 ## Project Structure
 
 ```text
 opspulse-service-monitoring/
-├── client/                 # React frontend
-├── server/                 # Express backend
+├── client/                 # Frontend application
+├── server/                 # Backend application
 │   └── src/
 │       ├── config/
 │       ├── controllers/
@@ -48,69 +53,66 @@ opspulse-service-monitoring/
 │       ├── models/
 │       ├── routes/
 │       └── services/
-├── postman/                # API collection
+├── postman/                # API testing collection
 ├── docs/
 ├── .gitignore
 ├── README.md
 └── CODE0_LOG.md
 ```
 
-## Prerequisites
+## Requirements
 
-Install the following:
+Before running the project, make sure you have:
 
-- Node.js
-- npm
-- MongoDB Atlas account or accessible MongoDB database
-- Git
+- Node.js installed
+- npm installed
+- A MongoDB Atlas account or a MongoDB database
+- Git installed
 
-## Installation and Setup
+## How to Run the Project Locally
 
-### 1. Clone the repository
+### Step 1: Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/manjubhavya2210/opspulse-service-monitoring.git
+
 cd opspulse-service-monitoring
 ```
 
-### 2. Configure the backend
+### ### Step 2: Set up the backend
 
-Navigate to the server directory:
+Open the server folder:
 
 ```bash
 cd server
 npm install
 ```
 
-Create a `.env` file inside the `server` directory using `.env.example` as a reference.
+Create a `.env` file using the example file:
 
-Configure these variables:
-
-```env
-PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_private_random_secret
-CLIENT_URL=http://localhost:5173
-NODE_ENV=development
+```bash
+cp .env.example .env
 ```
 
-Use your own MongoDB connection string and a securely generated JWT secret. Never commit your `.env` file.
+Open the `.env` file and replace the sample values with your own MongoDB connection string and a secure JWT secret.
 
-### 3. Start the backend
+Keep your `.env` file private. Do not upload it to GitHub.
 
-From the `server` directory:
+### Step 3: Start the backend
+
+Run:
 
 ```bash
 npm run dev
 ```
 
-The backend runs on:
+The backend will run at:
 
 http://localhost:5000
 
-### 4. Configure and start the frontend
+### Step 4: Start the frontend
 
-Open a second terminal:
+Open another terminal and navigate to the client folder:
 
 ```bash
 cd client
@@ -118,87 +120,117 @@ npm install
 npm run dev
 ```
 
-Open the frontend at:
+Open the local frontend address shown in the terminal. It is usually:
 
 http://localhost:5173
 
-## API Overview
+## API Endpoints
 
-Base URL:
+The backend API uses the following base URL:
 
 `http://localhost:5000/api`
 
 ### Authentication
 
-| Method | Endpoint | Description |
+| Method | Endpoint | Purpose |
 |---|---|---|
-| POST | `/auth/register` | Register a user |
-| POST | `/auth/login` | Log in a user |
+| POST | `/auth/register` | Register a new user |
+| POST | `/auth/login` | Log in to the application |
 
 ### Monitors
 
-| Method | Endpoint | Description |
+| Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/monitors` | Get user monitors |
-| POST | `/monitors` | Create a monitor |
-| GET | `/monitors/:id` | Get a monitor |
+| GET | `/monitors` | View all monitors |
+| POST | `/monitors` | Add a new monitor |
+| GET | `/monitors/:id` | View a particular monitor |
 | PUT | `/monitors/:id` | Update a monitor |
 | DELETE | `/monitors/:id` | Delete a monitor |
 
 ### Incidents
 
-| Method | Endpoint | Description |
+| Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/incidents` | Get all incidents |
-| GET | `/incidents/open` | Get open incidents |
-| GET | `/incidents/resolved` | Get resolved incidents |
-| GET | `/incidents/:id` | Get an incident by ID |
+| GET | `/incidents` | View all incidents |
+| GET | `/incidents/open` | View ongoing incidents |
+| GET | `/incidents/resolved` | View resolved incidents |
+| GET | `/incidents/:id` | View a particular incident |
 
-Protected endpoints require a valid JWT Bearer token.
+Protected API endpoints require a valid JWT token.
 
-## Monitoring Workflow
+## How Monitoring Works
 
-1. A user registers and logs in.
-2. The user creates a website or API monitor.
-3. The monitoring scheduler checks active monitors.
-4. The application updates the monitor status.
-5. If a monitor goes DOWN, an incident is created.
-6. When the monitor recovers, the incident is resolved and its duration is recorded.
+The monitoring process works in a few simple steps:
+
+1. A user creates an account and logs in.
+2. The user adds a website or API that needs to be monitored.
+3. The application checks active monitors automatically using its scheduler.
+4. The website's response is checked and its status is updated.
+5. If the website becomes unavailable, an incident is created.
+6. When the website starts responding successfully again, the incident is marked as resolved.
+7. The application also records how long the service was unavailable.
 
 ## API Testing
 
-The Postman collection is available in the `postman/collections/` directory.
+Postman was used to test the backend APIs.
 
-Use the login request to authenticate and save the returned token in the collection variable.
+The Postman collection is available inside the `postman/collections/` folder. Users can log in through the authentication API and use the returned token to test protected endpoints.
 
-## Validation
+## Project Validation
 
-Frontend validation commands:
+The frontend was checked using ESLint and a production build.
+
+Run the following commands inside the client folder:
 
 ```bash
-cd client
 npm run lint
 npm run build
 ```
 
-Postman is used for manual API testing.
-
-Automated backend tests are not yet configured.
+The application was also tested manually to check its main features, including login, monitor management, status updates and incident history.
 
 ## Security
 
-- Passwords are hashed using bcrypt.
-- Protected API routes use JWT authentication.
-- User data is scoped to the authenticated user.
-- Environment files containing credentials are excluded from Git.
-- Never publish database connection strings, JWT secrets, or real passwords.
+Some basic security measures have been included in the application:
+
+- Passwords are stored as bcrypt hashes.
+- JWT authentication is used for protected routes.
+- Users can access only their own monitor and incident records.
+- Environment variables are used for sensitive configuration.
+- Credentials and private configuration files are excluded from Git.
 
 ## Project Status
 
-OpsPulse currently includes the core authentication, monitoring, incident management, and frontend dashboard functionality.
+The main features of OpsPulse have been implemented and tested.
 
-Deployment and final production validation are pending.
+The application is deployed, and its frontend and backend are available online.
+
+**Live Application:** https://opspulse-service-monitoring.vercel.app
+
+**GitHub Repository:** https://github.com/manjubhavya2210/opspulse-service-monitoring
 
 ## License
 
-This project is currently provided for educational and development purposes.
+This project was developed for educational purposes.
+
+## Application Screenshots
+
+Here are some screenshots of the OpsPulse application.
+
+### Login Page
+
+Users can log in to their account to access the application.
+
+![Login Page](docs/screenshots/login.png)
+
+### Dashboard
+
+The dashboard displays the user's monitors and provides an option to add new websites for monitoring.
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+### Monitors and Incident History
+
+Users can view their monitored websites and check the incidents recorded when a service becomes unavailable.
+
+![Monitors and Incident History](docs/screenshots/monitor-incidents.png)
