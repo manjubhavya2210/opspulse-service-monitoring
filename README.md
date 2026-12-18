@@ -221,16 +221,20 @@ Here are some screenshots of the OpsPulse application.
 
 Users can log in to their account to access the application.
 
-![Login Page](docs/screenshots/login.png)
+![Login Page](docs/Screenshots/login.png)
+
+
+
+![Monitors and Incident History](docs/Screenshots/monitor-incidents.png)
 
 ### Dashboard
 
 The dashboard displays the user's monitors and provides an option to add new websites for monitoring.
 
-![Dashboard](docs/screenshots/dashboard.png)
+![Dashboard](docs/Screenshots/dashboard.png)
 
 ### Monitors and Incident History
 
 Users can view their monitored websites and check the incidents recorded when a service becomes unavailable.
 
-![Monitors and Incident History](docs/screenshots/monitor-incidents.png)
+![Monitors and Incident History](docs/Screenshots/monitor-incidents.png)
