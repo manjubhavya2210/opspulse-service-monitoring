@@ -224,9 +224,6 @@ Users can log in to their account to access the application.
 ![Login Page](docs/Screenshots/login.png)
 
 
-
-![Monitors and Incident History](docs/Screenshots/monitor-incidents.png)
-
 ### Dashboard
 
 The dashboard displays the user's monitors and provides an option to add new websites for monitoring.
