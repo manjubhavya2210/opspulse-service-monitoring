@@ -1,5 +1,6 @@
 
 const mongoose = require('mongoose');
+const ipaddr = require('ipaddr.js');
 
 const monitorSchema = new mongoose.Schema(
   {
@@ -25,15 +26,38 @@ const monitorSchema = new mongoose.Schema(
         validator: function (value) {
           try {
             const parsedUrl = new URL(value);
-            return (
-              ['http:', 'https:'].includes(parsedUrl.protocol) &&
-              Boolean(parsedUrl.hostname)
-            );
+
+            if (
+              !['http:', 'https:'].includes(parsedUrl.protocol) ||
+              !parsedUrl.hostname
+            ) {
+              return false;
+            }
+
+            const hostname = parsedUrl.hostname
+              .toLowerCase()
+              .replace(/^\[|\]$/g, '')
+              .replace(/\.$/, '');
+
+            if (
+              hostname === 'localhost' ||
+              hostname.endsWith('.localhost') ||
+              hostname.endsWith('.local')
+            ) {
+              return false;
+            }
+
+            try {
+              return ipaddr.process(hostname).range() === 'unicast';
+            } catch {
+              // Domain names are checked before health-check requests.
+              return true;
+            }
           } catch {
             return false;
           }
         },
-        message: 'Please enter a valid HTTP or HTTPS URL'
+        message: 'Please enter a valid public HTTP or HTTPS URL'
       }
     },
 

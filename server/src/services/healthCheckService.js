@@ -1,7 +1,7 @@
 
 const Monitor = require('../models/Monitor');
-
 const { updateIncident } = require('./incidentService');
+const { validateMonitorUrl } = require('../utils/urlSecurity');
 
 const checkWebsite = async (monitorId) => {
   const monitor = await Monitor.findById(monitorId);
@@ -12,7 +12,6 @@ const checkWebsite = async (monitorId) => {
 
   const controller = new AbortController();
 
-  // Stop the request if the website takes too long
   const timeout = setTimeout(() => {
     controller.abort();
   }, 10000);
@@ -24,6 +23,9 @@ const checkWebsite = async (monitorId) => {
   const startTime = Date.now();
 
   try {
+    // Validate the destination before making the request.
+    await validateMonitorUrl(monitor.url);
+
     const response = await fetch(monitor.url, {
       method: monitor.method,
       signal: controller.signal,
@@ -39,8 +41,9 @@ const checkWebsite = async (monitorId) => {
   } finally {
     clearTimeout(timeout);
   }
- monitor.status = status;
- monitor.lastCheckedAt = new Date();
+
+  monitor.status = status;
+  monitor.lastCheckedAt = new Date();
 
   await monitor.save();
 
