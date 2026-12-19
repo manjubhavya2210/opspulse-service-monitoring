@@ -1,26 +1,45 @@
 
 const Incident = require('../models/Incident');
 
-const updateIncident = async (monitor, status) => {
-  const filter = {
+const openIncidentFilter = (monitor) => ({
+  user: monitor.user,
+  monitor: monitor._id,
+  status: 'OPEN'
+});
+
+const createIncident = (monitor) => {
+  return Incident.create({
     user: monitor.user,
     monitor: monitor._id,
-    status: 'OPEN'
-  };
+    monitorName: monitor.name,
+    monitorUrl: monitor.url,
+    status: 'OPEN',
+    startedAt: new Date()
+  });
+};
+
+const resolveIncident = async (incident) => {
+  const resolvedAt = new Date();
+
+  incident.status = 'RESOLVED';
+  incident.resolvedAt = resolvedAt;
+  incident.duration =
+    resolvedAt.getTime() - incident.startedAt.getTime();
+
+  await incident.save();
+
+  return incident;
+};
+
+const updateIncident = async (monitor, status) => {
+  const filter = openIncidentFilter(monitor);
 
   const openIncident = await Incident.findOne(filter);
 
   // Create an incident when the monitor goes DOWN.
   if (status === 'DOWN' && !openIncident) {
     try {
-      return await Incident.create({
-        user: monitor.user,
-        monitor: monitor._id,
-        monitorName: monitor.name,
-        monitorUrl: monitor.url,
-        status: 'OPEN',
-        startedAt: new Date()
-      });
+      return await createIncident(monitor);
     } catch (error) {
       // Another simultaneous request may have created it first.
       if (error.code === 11000) {
@@ -33,16 +52,7 @@ const updateIncident = async (monitor, status) => {
 
   // Resolve the existing incident when the monitor recovers.
   if (status === 'UP' && openIncident) {
-    const resolvedAt = new Date();
-
-    openIncident.status = 'RESOLVED';
-    openIncident.resolvedAt = resolvedAt;
-    openIncident.duration =
-      resolvedAt.getTime() - openIncident.startedAt.getTime();
-
-    await openIncident.save();
-
-    return openIncident;
+    return resolveIncident(openIncident);
   }
 
   return openIncident;
