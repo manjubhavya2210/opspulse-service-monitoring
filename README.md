@@ -2,50 +2,93 @@
 
 ## About the Project
 
-OpsPulse is a web application developed to monitor websites and APIs. It helps users check whether their services are working properly and keeps track of any downtime.
+OpsPulse is a web application that I developed to monitor websites and APIs.
 
-Users can create monitors for different websites, check their current status, and view incidents whenever a service becomes unavailable. When the service starts working again, the application automatically updates the incident as resolved.
+Sometimes websites or services may stop working, and it can be difficult to keep track of when they go down and when they start working again. This project helps solve that problem by checking websites at regular intervals and showing their current status.
 
-The main idea behind this project is to make website monitoring and incident tracking simple and easy to manage.
+Users can register, log in and add websites or APIs that they want to monitor. The application shows whether each website is UP or DOWN. If a website stops responding, an incident is created automatically. Once the website starts working again, the incident is marked as resolved.
+
+I developed this project to learn how frontend and backend applications work together and how monitoring and incident tracking can be implemented.
 
 ## Features
 
-- User registration and login
-- Secure login using JWT authentication
-- Password protection using bcrypt hashing
-- Add, edit and delete website or API monitors
-- Set monitoring intervals for websites
-- Automatically check whether a website is available
-- Display UP and DOWN status
-- Create an incident when a monitored service goes down
-- Automatically resolve an incident when the service recovers
-- View previous incidents and outage duration
-- Keep each user's monitors and incident records separate
+The main features included in OpsPulse are:
+
+- User registration and login.
+- Passwords are protected using bcrypt hashing.
+- JWT authentication for secure access.
+- Add new websites or APIs for monitoring.
+- Edit or delete existing monitors.
+- Set how often a website should be checked.
+- Automatically check whether a website is available.
+- Display the current status as UP or DOWN.
+- Create an incident when a website goes down.
+- Automatically resolve the incident when the website starts working again.
+- View previous incidents and their downtime.
+- Each user can access their own monitors and incident records.
 
 ## Technologies Used
 
+I used the following technologies to develop this project.
+
 ### Frontend
-- React – To build the user interface
-- Vite – For the frontend development setup
-- JavaScript – For application functionality
-- CSS – For styling and responsive design
-- Axios – To communicate with the backend
-- React Router – To navigate between pages
+
+- **React** – Used to create the pages and user interface.
+- **Vite** – Used to set up and run the frontend.
+- **JavaScript** – Used to add functionality to the application.
+- **CSS** – Used for styling the pages and making the application responsive.
+- **Axios** – Used to send requests from the frontend to the backend.
+- **React Router** – Used for navigation between pages.
 
 ### Backend
-- Node.js – To run the backend
-- Express.js – To create API routes and handle requests
-- MongoDB – To store application data
-- Mongoose – To work with MongoDB
-- JWT – To manage user authentication
-- bcrypt – To hash user passwords
+
+- **Node.js** – Used to run the backend.
+- **Express.js** – Used to create the backend APIs.
+- **MongoDB Atlas** – Used to store user, monitor and incident information.
+- **Mongoose** – Used to connect the application with MongoDB.
+- **JWT** – Used for user authentication.
+- **bcrypt** – Used to hash passwords before storing them.
+
+## How the Application Works
+
+The application has a frontend, a backend and a database.
+
+The frontend is built using React, where users can register, log in and manage their monitors.
+
+When a user performs an action, Axios sends a request to the backend. The backend is built using Node.js and Express.js. It processes the request and uses Mongoose to communicate with MongoDB Atlas.
+
+The backend also has a scheduler that checks the websites added by users. Based on the response, it updates the monitor status and manages the related incidents.
+
+**Basic application flow:**
+
+React Frontend → Axios → Express Backend → Mongoose → MongoDB Atlas
+
+## AI-Assisted Development (Code0)
+
+During the development of OpsPulse, I used the Code0 VS Code extension to understand the project and get help analysing different parts of the code.
+
+Some of the things I explored using Code0 were:
+
+1. **Understanding the project structure:** I used Code0 to understand how the frontend and backend folders were organised and which technologies were used.
+
+2. **Understanding backend startup:** I explored how the backend starts when running `npm run dev` and learned the difference between `app.js` and `server.js`.
+
+3. **Understanding the health API:** I used Code0 to trace the `GET /api/health` request and understand how the backend handles it.
+
+4. **Understanding website monitoring:** I reviewed how the scheduler checks websites and how their status is updated.
+
+5. **Understanding incident management:** I explored how the application creates an incident when a website goes down and resolves it when the website starts working again.
+
+I checked the suggestions and explanations by looking at the actual project files. Code0 was mainly helpful for understanding the code and the flow of the application. The application features were developed and verified separately.
 
 ## Project Structure
 
+The project is organised into two main folders: `client` and `server`.
+
 ```text
 opspulse-service-monitoring/
-├── client/                 # Frontend application
-├── server/                 # Backend application
+├── client/                 # React frontend
+├── server/                 # Node.js and Express backend
 │   └── src/
 │       ├── config/
 │       ├── controllers/
@@ -55,6 +98,7 @@ opspulse-service-monitoring/
 │       └── services/
 ├── postman/                # API testing collection
 ├── docs/
+│   └── Screenshots/        # Application screenshots
 ├── .gitignore
 ├── README.md
 └── CODE0_LOG.md
@@ -62,16 +106,20 @@ opspulse-service-monitoring/
 
 ## Requirements
 
-Before running the project, make sure you have:
+To run this project on your computer, you need:
 
-- Node.js installed
-- npm installed
+- Node.js
+- npm
+- Git
 - A MongoDB Atlas account or a MongoDB database
-- Git installed
 
-## How to Run the Project Locally
+## How to Run the Project
+
+Follow these steps to run OpsPulse locally.
 
 ### Step 1: Clone the repository
+
+Open a terminal and run:
 
 ```bash
 git clone https://github.com/manjubhavya2210/opspulse-service-monitoring.git
@@ -79,40 +127,40 @@ git clone https://github.com/manjubhavya2210/opspulse-service-monitoring.git
 cd opspulse-service-monitoring
 ```
 
-### ### Step 2: Set up the backend
+### Step 2: Set up the backend
 
-Open the server folder:
+Go inside the server folder:
 
 ```bash
 cd server
 npm install
 ```
 
-Create a `.env` file using the example file:
+After installing the packages, create your environment file using the example file:
 
-```bash
-cp .env.example .env
+```powershell
+Copy-Item .env.example .env
 ```
 
-Open the `.env` file and replace the sample values with your own MongoDB connection string and a secure JWT secret.
+Open the `.env` file and enter your own MongoDB connection string and a secure JWT secret.
 
-Keep your `.env` file private. Do not upload it to GitHub.
+Do not share this file or upload it to GitHub because it contains private configuration details.
 
 ### Step 3: Start the backend
 
-Run:
+Run this command inside the server folder:
 
 ```bash
 npm run dev
 ```
 
-The backend will run at:
+The backend will start at:
 
-http://localhost:5000
+`http://localhost:5000`
 
 ### Step 4: Start the frontend
 
-Open another terminal and navigate to the client folder:
+Open a second terminal and go to the project folder. Then enter the client folder:
 
 ```bash
 cd client
@@ -120,118 +168,143 @@ npm install
 npm run dev
 ```
 
-Open the local frontend address shown in the terminal. It is usually:
+Vite will show a local address in the terminal. Usually, it is:
 
-http://localhost:5173
+`http://localhost:5173`
+
+Open that address in your browser to use the application.
 
 ## API Endpoints
 
-The backend API uses the following base URL:
+These are the main API endpoints available in the project.
+
+The local backend base URL is:
 
 `http://localhost:5000/api`
 
 ### Authentication
 
-| Method | Endpoint | Purpose |
+| Method | Endpoint | What it does |
 |---|---|---|
-| POST | `/auth/register` | Register a new user |
-| POST | `/auth/login` | Log in to the application |
+| POST | `/auth/register` | Creates a new user account |
+| POST | `/auth/login` | Logs in an existing user |
 
 ### Monitors
 
-| Method | Endpoint | Purpose |
+| Method | Endpoint | What it does |
 |---|---|---|
-| GET | `/monitors` | View all monitors |
-| POST | `/monitors` | Add a new monitor |
-| GET | `/monitors/:id` | View a particular monitor |
-| PUT | `/monitors/:id` | Update a monitor |
-| DELETE | `/monitors/:id` | Delete a monitor |
+| GET | `/monitors` | Gets the user's monitors |
+| POST | `/monitors` | Adds a new monitor |
+| GET | `/monitors/:id` | Gets a particular monitor |
+| PUT | `/monitors/:id` | Updates a monitor |
+| DELETE | `/monitors/:id` | Deletes a monitor |
 
 ### Incidents
 
-| Method | Endpoint | Purpose |
+| Method | Endpoint | What it does |
 |---|---|---|
-| GET | `/incidents` | View all incidents |
-| GET | `/incidents/open` | View ongoing incidents |
-| GET | `/incidents/resolved` | View resolved incidents |
-| GET | `/incidents/:id` | View a particular incident |
+| GET | `/incidents` | Gets all incidents |
+| GET | `/incidents/open` | Gets incidents that are still open |
+| GET | `/incidents/resolved` | Gets resolved incidents |
+| GET | `/incidents/:id` | Gets a particular incident |
 
-Protected API endpoints require a valid JWT token.
+A valid JWT token is required to access protected endpoints.
 
-## How Monitoring Works
+## How Website Monitoring Works
 
-The monitoring process works in a few simple steps:
+The monitoring process is simple:
 
-1. A user creates an account and logs in.
-2. The user adds a website or API that needs to be monitored.
-3. The application checks active monitors automatically using its scheduler.
-4. The website's response is checked and its status is updated.
-5. If the website becomes unavailable, an incident is created.
-6. When the website starts responding successfully again, the incident is marked as resolved.
-7. The application also records how long the service was unavailable.
+1. The user registers and logs in.
+2. The user adds a website or API to the dashboard.
+3. The scheduler checks the active monitors automatically.
+4. The application checks the website's response and updates its status.
+5. If the website is unavailable, its status changes to DOWN and an incident is created.
+6. When the website starts responding successfully again, its status changes to UP and the incident is resolved.
+7. The application keeps a record of the incident and the time the service was unavailable.
+
+This helps users see which websites are working and keep track of previous downtime.
 
 ## API Testing
 
-Postman was used to test the backend APIs.
+I used Postman to test the backend APIs.
 
-The Postman collection is available inside the `postman/collections/` folder. Users can log in through the authentication API and use the returned token to test protected endpoints.
+The Postman collection is available in the `postman/collections/` folder.
+
+Using Postman, API requests can be sent to check the different backend operations. For protected APIs, the user first needs to log in and use the JWT token returned by the login API.
 
 ## Project Validation
 
-The frontend was checked using ESLint and a production build.
+I also checked the frontend using ESLint and the production build command.
 
-Run the following commands inside the client folder:
+To perform these checks, open the client folder and run:
 
 ```bash
 npm run lint
 npm run build
 ```
 
-The application was also tested manually to check its main features, including login, monitor management, status updates and incident history.
+Both commands completed successfully during development.
+
+I also tested the main application features manually, including login, managing monitors and viewing incident information.
+
+## Known Limitations
+
+There are a few things that can be improved in the future:
+
+- An automated backend testing framework has not been set up yet.
+- Monitoring depends on the backend server running properly.
+- The current version does not include email or SMS notifications when a website goes down.
+- Advanced monitoring reports and analytics are not included.
+
+These features can be considered for future improvements.
 
 ## Security
 
-Some basic security measures have been included in the application:
+I included some basic security measures in the application:
 
-- Passwords are stored as bcrypt hashes.
-- JWT authentication is used for protected routes.
-- Users can access only their own monitor and incident records.
-- Environment variables are used for sensitive configuration.
-- Credentials and private configuration files are excluded from Git.
+- Passwords are hashed using bcrypt before being stored.
+- JWT authentication is used for protected pages and API requests.
+- Users can access only their own monitors and incident records.
+- Environment variables are used for private configuration.
+- Private credentials and `.env` files are not included in the GitHub repository.
 
 ## Project Status
 
-The main features of OpsPulse have been implemented and tested.
+The main features of OpsPulse have been developed, and the application has been deployed.
 
-The application is deployed, and its frontend and backend are available online.
+You can access the application and source code using the links below.
 
-**Live Application:** https://opspulse-service-monitoring.vercel.app
+**Live Application:**  
+https://opspulse-service-monitoring.vercel.app
 
-**GitHub Repository:** https://github.com/manjubhavya2210/opspulse-service-monitoring
+**Backend Health Check:**  
+https://opspulse-service-monitoring.onrender.com/api/health
 
-## License
-
-This project was developed for educational purposes.
+**GitHub Repository:**  
+https://github.com/manjubhavya2210/opspulse-service-monitoring
 
 ## Application Screenshots
 
-Here are some screenshots of the OpsPulse application.
+Here are a few screenshots showing how the application looks.
 
 ### Login Page
 
-Users can log in to their account to access the application.
+This is the login page where users can enter their account details to access OpsPulse.
 
 ![Login Page](docs/Screenshots/login.png)
 
-
 ### Dashboard
 
-The dashboard displays the user's monitors and provides an option to add new websites for monitoring.
+The dashboard shows the user's monitors and provides an option to add new websites for monitoring.
 
 ![Dashboard](docs/Screenshots/dashboard.png)
 
 ### Monitors and Incident History
 
-Users can view their monitored websites and check the incidents recorded when a service becomes unavailable.
+This section shows the monitored websites along with the incident history.
 
 ![Monitors and Incident History](docs/Screenshots/monitor-incidents.png)
+
+## License
+
+This project was developed for educational purposes.
