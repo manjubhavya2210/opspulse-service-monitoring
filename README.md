@@ -26,6 +26,8 @@ The main features included in OpsPulse are:
 - Automatically resolve the incident when the website starts working again.
 - View previous incidents and their downtime.
 - Each user can access their own monitors and incident records.
+- Validate monitor URLs before making health-check requests.
+- Reject localhost and private or reserved IP addresses.
 
 ## Technologies Used
 
@@ -48,6 +50,7 @@ I used the following technologies to develop this project.
 - **Mongoose** – Used to connect the application with MongoDB.
 - **JWT** – Used for user authentication.
 - **bcrypt** – Used to hash passwords before storing them.
+- **ipaddr.js** – Used to identify and reject private or reserved IP addresses.
 
 ## How the Application Works
 
@@ -79,6 +82,8 @@ Some of the things I explored using Code0 were:
 
 5. **Understanding incident management:** I explored how the application creates an incident when a website goes down and resolves it when the website starts working again.
 
+6. **Understanding URL security:** I reviewed the risks of allowing users to submit arbitrary URLs and implemented validation to reject localhost and private or reserved IP addresses before health-check requests.
+
 I checked the suggestions and explanations by looking at the actual project files. Code0 was mainly helpful for understanding the code and the flow of the application. The application features were developed and verified separately.
 
 ## Project Structure
@@ -95,7 +100,9 @@ opspulse-service-monitoring/
 │       ├── middleware/
 │       ├── models/
 │       ├── routes/
-│       └── services/
+│       ├── services/
+│       └── utils/
+│           └── urlSecurity.js
 ├── postman/                # API testing collection
 ├── docs/
 │   └── Screenshots/        # Application screenshots
@@ -232,9 +239,9 @@ The Postman collection is available in the `postman/collections/` folder.
 
 Using Postman, API requests can be sent to check the different backend operations. For protected APIs, the user first needs to log in and use the JWT token returned by the login API.
 
-## Project Validation
+## Project Validation and Testing
 
-I also checked the frontend using ESLint and the production build command.
+I checked the frontend using ESLint and the production build command.
 
 To perform these checks, open the client folder and run:
 
@@ -245,7 +252,31 @@ npm run build
 
 Both commands completed successfully during development.
 
-I also tested the main application features manually, including login, managing monitors and viewing incident information.
+I also performed manual testing of the main application features, including:
+
+- User login and registration.
+- Adding, editing and deleting monitors.
+- Checking public website availability.
+- Viewing incident information.
+- Verifying incident creation and resolution.
+- Testing URL security validation.
+
+### URL Security Validation Tests
+
+I tested the URL security utility with the following examples:
+
+| Test URL | Expected result | Actual result |
+|---|---|---|
+| `https://www.google.com` | Allowed | Passed |
+| `http://127.0.0.1` | Blocked | Passed |
+| `http://192.168.1.1` | Blocked | Passed |
+| `http://localhost` | Blocked | Passed |
+
+I also tested the validation on the deployed application. The backend rejected `http://127.0.0.1` with a URL validation error instead of saving it as a monitor.
+
+The backend JavaScript files were checked using Node.js syntax checks, and `git diff --check` completed without errors.
+
+An automated backend testing framework has not been set up yet. The backend security checks described above were performed manually.
 
 ## Known Limitations
 
@@ -253,20 +284,28 @@ There are a few things that can be improved in the future:
 
 - An automated backend testing framework has not been set up yet.
 - Monitoring depends on the backend server running properly.
+- The current deployment uses a free Render instance, which may spin down after inactivity and cause delays when the service starts again.
 - The current version does not include email or SMS notifications when a website goes down.
 - Advanced monitoring reports and analytics are not included.
+- The current URL security validation reduces SSRF risks by checking IP addresses and DNS results before making health-check requests. However, DNS rebinding is still a possible limitation because the fetch request performs its own DNS lookup. This implementation should not be considered complete SSRF protection.
 
-These features can be considered for future improvements.
+These features and improvements can be considered for future development.
 
 ## Security
 
-I included some basic security measures in the application:
+I included the following security measures in the application:
 
 - Passwords are hashed using bcrypt before being stored.
 - JWT authentication is used for protected pages and API requests.
 - Users can access only their own monitors and incident records.
 - Environment variables are used for private configuration.
 - Private credentials and `.env` files are not included in the GitHub repository.
+- Only HTTP and HTTPS monitor URLs are accepted.
+- Localhost and local domain names are rejected.
+- Private and reserved IP addresses are rejected.
+- Domain names are resolved before health-check requests, and requests are rejected if they resolve to non-public IP addresses.
+
+**Security limitation:** The URL validation provides an additional layer of protection against Server-Side Request Forgery (SSRF), but it does not completely eliminate DNS rebinding risks. Further improvements, such as pinning the validated IP address to the outgoing request and validating redirect destinations, would be needed for stronger protection.
 
 ## Project Status
 
